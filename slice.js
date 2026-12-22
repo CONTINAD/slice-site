@@ -239,7 +239,7 @@
   // segmented control thumb follows the selected button
   function seg(el) {
     let thumb = $('.thumb', el); if (!thumb) { thumb = document.createElement('span'); thumb.className = 'thumb'; el.prepend(thumb); }
-    const place = () => { const on = $('[aria-selected="true"],[aria-pressed="true"]', el); if (!on) return; thumb.style.width = on.offsetWidth + 'px'; thumb.style.transform = `translateX(${on.offsetLeft - 3}px)`; };
+    const place = () => { const on = $('[aria-selected="true"],[aria-pressed="true"]', el); if (!on) return; thumb.style.width = on.offsetWidth + 'px'; thumb.style.transform = `translateX(${on.offsetLeft}px)`; };
     place(); new ResizeObserver(place).observe(el); document.fonts && document.fonts.ready.then(place);
     return place;
   }

@@ -7,10 +7,10 @@ document.addEventListener('DOMContentLoaded', () => {
   let filter = 'all', data = null, seen = null, shown = 30;
 
   const K = [
-    { label: 'Fees claimed', v: t => t.claimedSol, d: 2, unit: 'SOL', s: (t, j) => t.claims ? `<b>${fmt(t.claims)}</b> claims, <b>$${fmt(t.claimedUsd, 2)}</b>` : j.coin ? 'No claims yet' : 'The first one lands at launch', series: j => j.claims.map(x => x.sol) },
+    { label: 'Fees claimed', v: t => t.claimedSol, d: 2, unit: 'SOL', s: (t, j) => t.claims ? `<b>${fmt(t.claims)}</b> claim${t.claims === 1 ? '' : 's'}, <b>$${fmt(t.claimedUsd, 2)}</b>` : j.coin ? 'No claims yet' : 'The first one lands at launch', series: j => j.claims.map(x => x.sol) },
     { label: 'Splits', v: t => t.splits, d: 0, s: (t, j) => j.splits[0] ? `Last one ${clock(j.splits[0].at)}, <b>${fmt(j.splits[0].wallets)}</b> wallets` : j.coin ? `One every ${j.splitEveryMin} minutes` : `One every ${j.splitEveryMin} minutes after launch`, series: j => j.splits.map(x => x.wallets) },
     { label: 'Credits given out', v: t => t.creditsSplit, d: 0, s: (t, j) => t.creditsSplit ? `<b>$${fmt(t.creditsSplit / 100, 2)}</b> of AI` : '1 credit is $0.01 of AI', series: j => j.splits.map(x => x.credits) },
-    { label: 'Sent and pooled', v: t => t.creditsSent + t.creditsPooled, d: 0, s: t => (t.sends || t.pools) ? `<b>${fmt(t.sends)}</b> sends, <b>${fmt(t.pools)}</b> pools` : t.coin === false ? 'Holders move credits after launch' : 'No sends or pools yet', series: j => [...j.sends, ...j.pools].sort((a, b) => b.at - a.at).map(x => x.credits) },
+    { label: 'Sent and pooled', v: t => t.creditsSent + t.creditsPooled, d: 0, s: t => (t.sends || t.pools) ? `<b>${fmt(t.sends)}</b> send${t.sends === 1 ? '' : 's'}, <b>${fmt(t.pools)}</b> pool${t.pools === 1 ? '' : 's'}` : t.coin === false ? 'Holders move credits after launch' : 'No sends or pools yet', series: j => [...j.sends, ...j.pools].sort((a, b) => b.at - a.at).map(x => x.credits) },
   ];
   kpis.innerHTML = K.map(k => `<div class="kpi"><span class="label">${k.label}</span><span class="k-v zero"><span data-kv></span>${k.unit ? `<small>${k.unit}</small>` : ''}</span><span class="k-s" data-ks></span><span class="ticks" aria-hidden="true">${'<i></i>'.repeat(12)}</span></div>`).join('');
   const odos = $$('[data-kv]', kpis).map(el => S.odometer(el, { stagger: 50, from: 'zero' }));
@@ -44,7 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const out = [];
     j.claims.forEach(c => out.push({ at: c.at, k: 'Claim', w: `<b>${fmt(c.sol, 3)} SOL</b> creator fees claimed${c.usd ? ` ($${fmt(c.usd, 2)})` : ''}`, link: c.signature && 'https://solscan.io/tx/' + c.signature, id: 'c' + c.signature }));
     j.topups.forEach(c => out.push({ at: c.at, k: 'Top-up', w: `<b>$${fmt(c.usd, 2)}</b> of AI bought${c.provider ? ' from ' + esc(c.provider) : ''}${c.sol ? ` for ${fmt(c.sol, 3)} SOL` : ''}`, link: c.signature && 'https://solscan.io/tx/' + c.signature, id: 't' + (c.signature || c.at) }));
-    j.splits.forEach(c => out.push({ at: c.at, k: 'Split', w: `<b>${fmt(c.credits)} credits</b> split between ${fmt(c.wallets)} wallet${c.wallets === 1 ? '' : 's'}${c.returned ? `, ${fmt(c.returned)} returned by sellers` : ''}`, id: 's' + c.at }));
+    j.splits.forEach(c => out.push({ at: c.at, k: 'Split', w: `<b>${fmt(c.credits)} credits</b> split between ${fmt(c.wallets)} wallet${c.wallets === 1 ? '' : 's'}${c.returned ? `, ${fmt(c.returned)} taken back from wallets that sold` : ''}`, id: 's' + c.at }));
     j.sends.forEach(c => out.push({ at: c.at, k: 'Send', w: `<b>${fmt(c.credits)} credits</b> ${esc(c.from)} to ${esc(c.to)}`, id: 'd' + c.at + c.from }));
     j.pools.forEach(c => out.push({ at: c.at, k: 'Pool', w: `<b>${fmt(c.credits)} credits</b> from ${fmt(c.wallets)} wallets made a ${esc(c.kind)}`, id: 'p' + c.pool }));
     return out.sort((a, b) => b.at - a.at);
@@ -62,9 +62,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!list.length) { logEl.innerHTML = `<div class="lempty"><b>None of these yet.</b></div>`; return; }
     const fresh = seen ? list.filter(r => !seen.has(r.id)).slice(0, 1) : [];
     const page = list.slice(0, shown);
-    logEl.innerHTML = '<div class="lhead"><span>Time</span><span>Receipt</span><span>What happened</span><span>Proof</span></div>' + page.map((r, i) => {
-      const o = i < 8 ? 1 : Math.max(.45, 1 - (i - 8) * .04); // older rows fade
-      return `<div class="lrow${fresh.includes(r) && !RM ? ' typing' : ''}" style="--o:${o.toFixed(2)}"><span class="l-t" title="${new Date(r.at).toLocaleString('en-GB')}">${clock(r.at)}</span><span class="l-k">${NAMES[r.k]}</span><span class="l-w">${r.w}</span>${r.link ? `<a href="${r.link}" target="_blank" rel="noopener">Solscan ${S.ICON.out}</a>` : '<span class="l-t" style="justify-self:end">' + ago(r.at) + '</span>'}</div>`;
+    logEl.innerHTML = '<div class="lhead"><span>Time</span><span>Receipt</span><span>What happened</span><span></span></div>' + page.map(r => {
+      return `<div class="lrow${fresh.includes(r) && !RM ? ' typing' : ''}"><span class="l-t" title="${new Date(r.at).toLocaleString('en-GB')}">${clock(r.at)}</span><span class="l-k">${NAMES[r.k]}</span><span class="l-w">${r.w}</span>${r.link ? `<a href="${r.link}" target="_blank" rel="noopener">Solscan ${S.ICON.out}</a>` : '<span class="l-t" style="justify-self:end">' + ago(r.at) + '</span>'}</div>`;
     }).join('') + (list.length > shown ? `<div class="more"><button class="btn sm ghost" type="button" data-more>Show ${Math.min(30, list.length - shown)} more</button></div>` : '');
     const m = $('[data-more]', logEl); if (m) m.addEventListener('click', () => { shown += 30; paintLog(); });
   }

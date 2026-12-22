@@ -20,8 +20,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const was = ME && ME.wallet;
     ST = st; ME = st.me;
     loading.hidden = true;
-    banner.hidden = !(st.live === false || st.paused);
-    if (!banner.hidden) banner.innerHTML = `<div class="wrap"><span class="dot"></span><span>${st.paused ? '<b>Paused.</b> Using, sending and pooling are switched off for a moment. Your credits are safe.' : `<b>Test mode.</b> Every wallet gets ${fmt(200)} free test credits a day, you get sample results back, and nothing goes on the public receipts.`}</span></div>`;
+    banner.hidden = !st.paused;
+    if (!banner.hidden) banner.innerHTML = `<div class="wrap"><span class="dot"></span><span><b>Paused.</b> Using, sending and pooling are switched off for a moment. Your credits are safe.</span></div>`;
     gate.hidden = !!ME; studio.hidden = !ME;
     signBtn.textContent = ME ? 'Sign out' : 'Sign in';
     signBtn.classList.toggle('ghost', !!ME);
@@ -55,7 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const ne = (ME.expiries || [])[0];
     $('[data-nextexp]').textContent = ne ? `${fmt(ne.credits)} in ${ne.until - Date.now() > 3600000 ? Math.floor((ne.until - Date.now()) / 3600000) + ' h' : Math.max(1, Math.round((ne.until - Date.now()) / 60000)) + ' min'}` : 'None';
     const h = ME.hold || {};
-    $('[data-hold-note]').textContent = !ST.coin ? 'Holders get credits every ' + ST.splitEveryMin + ' minutes once $SLICE launches.' : h.holding ? 'This wallet gets a slice every time.' : `Hold ${fmt(h.minTokens || ST.minHoldTokens)}+ $SLICE for ${h.minHoldMin || ST.minHoldMin} minutes to get a slice every ${ST.splitEveryMin} minutes.`;
+    $('[data-hold-note]').textContent = !ST.coin ? `Until $SLICE launches, every wallet gets 200 test credits a day and samples back. After that, holders get credits every ${ST.splitEveryMin} minutes.` : h.holding ? 'This wallet gets a slice every time.' : `Hold ${fmt(h.minTokens || ST.minHoldTokens)}+ $SLICE for ${h.minHoldMin || ST.minHoldMin} minutes to get a slice every ${ST.splitEveryMin} minutes.`;
   }
   setInterval(() => {
     if (!ST) return;
@@ -117,7 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const c = ST.cost[kind];
     $('[data-go-cost]').textContent = `· ${c} credit${c === 1 ? '' : 's'}`;
     const off = ST.live && !ST.ready[kind];
-    $('[data-ready]').textContent = ST.paused ? 'Paused' : !ST.live ? 'Test mode: you get a sample back' : off ? `${NAME[kind]} switches on soon` : `${fmt(ME.credits)} credits to spend`;
+    $('[data-ready]').textContent = ST.paused ? 'Paused' : !ST.live ? 'You get a sample back until launch' : off ? `${NAME[kind]} switches on soon` : `${fmt(ME.credits)} credits to spend`;
     go.disabled = off || ST.paused;
   }
   gin.addEventListener('input', () => { $('[data-gcount]').textContent = gin.value.length; gerr.textContent = ''; });
@@ -173,25 +173,29 @@ document.addEventListener('DOMContentLoaded', () => {
   const sendForm = $('[data-send]'), toIn = $('[data-to]'), toField = $('[data-to-field]'), amt = $('[data-amt]'), hold = $('[data-hold]'), holdLab = $('[data-hold-lab]'), note = $('[data-send-note]');
   const fromDies = $('[data-from-dies]'), toDies = $('[data-to-dies]');
   const strip = n => { const i = document.createElement('span'); i.className = 'st-strip'; i.style.setProperty('--i', n); return i; };
-  function stack(el, n) { el.innerHTML = n ? '' : '<span class="st-ghost"></span>'; for (let i = 0; i < n; i++) el.appendChild(strip(i)); }
-  let toCount = 0; stack(fromDies, 4); stack(toDies, 0);
+  // four places on each side, one picture: a strip that leaves yours takes the same place on theirs
+  function stack(el, has) { el.innerHTML = [0, 1, 2, 3].map(i => `<span class="st-slot" style="--i:${i}"></span>`).join(''); [0, 1, 2, 3].filter(has).forEach(i => el.appendChild(strip(i))); }
+  let toCount = 0, sentLab = 0;
+  function paintStacks() { stack(fromDies, i => (!ME || ME.credits > 0) && i < 4 - toCount); stack(toDies, i => i >= 4 - toCount); }
+  paintStacks();
   const clampAmt = () => { const v = Math.max(1, Math.min(100000, Math.round(Number(String(amt.value).replace(/[^\d]/g, '')) || 1))); amt.value = v; return v; };
   $$('[data-step]', sendForm).forEach(b => b.addEventListener('click', () => { amt.value = Math.max(1, clampAmt() + Number(b.dataset.step)); paintSend(); }));
   amt.addEventListener('change', () => { clampAmt(); paintSend(); });
   amt.addEventListener('input', paintSend);
-  toIn.addEventListener('input', () => { toField.classList.remove('bad'); const ok = isAddr(toIn.value.trim()) && (!ME || toIn.value.trim() !== ME.wallet); $('[data-to-n]').textContent = ok ? short(toIn.value.trim()) : '\u00a0'; });
+  toIn.addEventListener('input', () => { if (toCount) { toCount = 0; paintStacks(); } toField.classList.remove('bad'); const ok = isAddr(toIn.value.trim()) && (!ME || toIn.value.trim() !== ME.wallet); $('[data-to-n]').textContent = ok ? short(toIn.value.trim()) : '\u00a0'; });
   function paintSend() {
     if (!ME) return;
     const n = Number(amt.value) || 0;
-    holdLab.textContent = n > ME.credits ? `You have ${fmt(ME.credits)} credits` : `Hold to send ${fmt(n)}`;
+    if (!sentLab) holdLab.textContent = n > ME.credits ? `You have ${fmt(ME.credits)} credits` : `Hold to send ${fmt(n)}`;
     $('[data-from-n]').textContent = `${fmt(ME.credits)} credits`;
     $('[data-lim-send]').textContent = ST.limits.sendPerHour;
-    stack(fromDies, ME.credits > 0 ? (toCount ? 3 : 4) : 0);
+    paintStacks();
   }
   let holdT = null, sending = false;
   const cancelHold = () => { clearTimeout(holdT); holdT = null; hold.classList.remove('holding'); };
   function startHold(e) {
     if (sending || !ME) return;
+    if (sentLab) { clearTimeout(sentLab); sentLab = 0; paintSend(); }
     const to = toIn.value.trim(), n = clampAmt();
     if (!isAddr(to)) { toField.classList.add('bad'); note.textContent = 'Paste the Solana wallet you want to send to.'; toIn.focus(); return; }
     if (to === ME.wallet) { toField.classList.add('bad'); note.textContent = 'That’s your own wallet.'; return; }
@@ -208,9 +212,10 @@ document.addEventListener('DOMContentLoaded', () => {
     sending = true; holdLab.textContent = 'Sending…';
     try {
       const r = await api('/api/app/send', { to, credits: n });
-      hold.classList.remove('holding'); flyDie();
+      hold.classList.remove('holding'); holdLab.textContent = `Sent ${fmt(r.sent)}`;
+      clearTimeout(sentLab); sentLab = setTimeout(() => { sentLab = 0; paintSend(); }, 2200);
       note.textContent = `Sent ${fmt(r.sent)} ${r.test ? 'test ' : ''}credits to ${short(r.to)}.`;
-      S.toast(`Sent ${fmt(r.sent)} credits to ${short(r.to)}`);
+      await flyDie();
       $('[data-to-n]').textContent = `+${fmt(r.sent)}`;
       log({ amt: -r.sent, what: `Sent to ${short(r.to)}`, test: r.test });
       if (r.balance) { ME.credits = r.balance.credits; ME.real = r.balance.real; ME.test = r.balance.test; paintSide(); }
@@ -218,14 +223,32 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (e) { hold.classList.remove('holding'); note.textContent = e.message; }
     finally { sending = false; paintSend(); }
   }
-  function flyDie() {
-    const top = fromDies.lastElementChild; if (!top) return;
-    const a = top.getBoundingClientRect(), b = toDies.getBoundingClientRect();
-    const fly = strip(3); fly.className = 'flydie'; fly.style.left = a.left + 'px'; fly.style.top = a.top + 'px'; document.body.appendChild(fly);
-    const at = Math.min(3, toCount), dx = b.left + b.width / 2 + (at - 1.5) * 31 - 13 - a.left, dy = b.bottom - 124 - a.top;
-    const an = fly.animate([{ transform: 'none' }, { transform: `translate(${dx * .5}px, ${dy - 60}px) rotate(-8deg)`, offset: .5 }, { transform: `translate(${dx}px, ${dy}px)` }], { duration: RM ? 1 : 760, easing: 'cubic-bezier(.65,0,.35,1)' });
-    top.style.opacity = '.25';
-    an.onfinish = () => { fly.remove(); top.style.opacity = ''; toCount = Math.min(4, toCount + 1); stack(toDies, toCount); };
+  async function flyDie() {
+    if (toCount >= 3) toCount = 0;
+    paintStacks();
+    const box = $('.stacks'), edge = box.getBoundingClientRect().top, clear = parseFloat(getComputedStyle(box).scrollMarginTop) || 0;
+    if (edge < clear) { box.scrollIntoView({ block: 'start', behavior: RM ? 'auto' : 'smooth' }); await new Promise(r => setTimeout(r, RM ? 0 : 420)); }
+    const i = 3 - toCount, from = $$('.st-strip', fromDies).find(x => x.style.getPropertyValue('--i') === String(i)), slot = $$('.st-slot', toDies)[i];
+    if (from) {
+      const a = from.getBoundingClientRect(), b = slot.getBoundingClientRect(), dx = b.left - a.left, dy = b.top - a.top;
+      const fly = strip(i); fly.className = 'flydie'; fly.style.left = a.left + 'px'; fly.style.top = a.top + 'px'; document.body.appendChild(fly); from.remove();
+      await fly.animate([{ transform: 'none' }, { transform: `translate(${dx * .5}px, ${dy - 44}px) rotate(5deg)`, offset: .5 }, { transform: `translate(${dx}px, ${dy}px)` }], { duration: RM ? 1 : 700, easing: 'cubic-bezier(.65,0,.35,1)' }).finished.catch(() => {});
+      fly.remove();
+    }
+    toCount += 1; paintStacks(); landed();
+  }
+  // "Landed" by Bencho (bencho.dev), the same sound as the home page. It only follows a press.
+  let ac = null;
+  function landed() {
+    try {
+      ac = ac || new AudioContext(); ac.resume().catch(() => {});
+      [[330, 120, .018, 0], [784, 120, .04, 70], [1047, 130, .04, 140], [1319, 520, .044, 210]].forEach(([hz, ms, vol, at], n) => {
+        const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + .005 + at / 1000, e = t + ms / 1000;
+        o.type = n ? 'sine' : 'triangle'; o.frequency.setValueAtTime(hz, t); if (!n) o.frequency.exponentialRampToValueAtTime(620, e);
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0001, e);
+        o.connect(g).connect(ac.destination); o.start(t); o.stop(e + .02);
+      });
+    } catch { /* no audio here */ }
   }
 
   /* ---------- pool ---------- */

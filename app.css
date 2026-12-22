@@ -93,6 +93,9 @@
 .msg.typing { color: var(--ink-3); }
 .thread-head { display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: var(--ink-2); }
 
+/* the clock is in the bar and the expiry list has its own card, so say them here only where those are hidden */
+@media (min-width: 1024px) { .diecard .kv > :is(.kv-next, .kv-exp) { display: none; } }
+
 /* send */
 .sendbig { padding: 28px; display: grid; gap: 20px; max-width: 720px; }
 .st-dies .tolabel { position: absolute; left: 50%; bottom: -2px; transform: translateX(-50%); }

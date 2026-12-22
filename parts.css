@@ -11,7 +11,8 @@ kbd { display: inline-grid; place-items: center; min-width: 26px; height: 24px; 
 /* credits drawn as strips cut from one picture; each strip shows its own part of it */
 .st-strip, .flydie { width: 26px; height: 124px; border-radius: 5px; background: url(img/ex-robot.webp) calc(var(--i, 0) * -31px - 54px) 0 / 196px auto; }
 .st-strip { position: absolute; bottom: 0; left: calc(50% + (var(--i) - 1.5) * 31px - 13px); }
-.st-ghost { position: absolute; inset: auto 0 0; margin: auto; width: 119px; height: 124px; border-radius: 12px; background: var(--sunk); }
+.st-slot { position: absolute; bottom: 0; left: calc(50% + (var(--i) - 1.5) * 31px - 13px); width: 26px; height: 124px; border-radius: 5px; background: rgba(42,23,48,.09); }
+.stacks { scroll-margin-top: calc(var(--nav) + 72px); }
 .st-n { font-size: 15px; font-weight: 600; min-height: 1.4em; }
 .st-path { position: relative; height: 2px; }
 .st-path span { position: absolute; inset: 0; background-image: linear-gradient(to right, var(--line-2) 50%, transparent 0); background-size: 8px 1px; background-repeat: repeat-x; background-position: 0 50%; }

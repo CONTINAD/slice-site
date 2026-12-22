@@ -35,9 +35,9 @@
 .wcard .w-act { grid-row: span 2; display: flex; gap: 8px; }
 
 .log-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 96px 0 16px; flex-wrap: wrap; }
-/* the live log: letter-spaced rows, older ones fade, the newest types in with a cursor */
+/* the live log: letter-spaced rows, the newest types in with a cursor */
 .log { overflow: hidden; }
-.lrow { display: grid; grid-template-columns: 92px 86px minmax(0, 1fr) 120px; gap: 16px; align-items: center; padding: 13px 20px; font-size: 15px; font-variant-numeric: tabular-nums; opacity: var(--o, 1); }
+.lrow { display: grid; grid-template-columns: 92px 86px minmax(0, 1fr) 120px; gap: 16px; align-items: center; padding: 13px 20px; font-size: 15px; font-variant-numeric: tabular-nums; }
 .lrow + .lrow { box-shadow: 0 -1px 0 var(--line); }
 .lrow .l-t { color: var(--ink-2); }
 .lrow .l-k { font-size: 15px; font-weight: 600; }
@@ -110,7 +110,7 @@
   /* live: the log takes the room, the wallets sit beside it */
   body:not(.noreceipts) .rmain { display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 24vw, 520px); column-gap: clamp(32px, 3vw, 72px); }
   body:not(.noreceipts) :is(.r-top, .kpis) { grid-column: 1 / -1; }
-  .r-log { grid-column: 1; grid-row: 3; } .r-wallets { grid-column: 2; grid-row: 3; grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .r-log { grid-column: 1; grid-row: 3; } .r-wallets { grid-column: 2; grid-row: 3; grid-template-columns: minmax(0, 1fr); align-content: start; align-self: start; position: sticky; top: calc(var(--nav) + 24px); }
   .log-head { margin-top: 48px; }
   .foot { padding: 0 0 36px; }
 }
