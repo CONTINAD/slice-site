@@ -72,11 +72,11 @@
           <div data-test-row><dt>Test credits</dt><dd data-test>0</dd></div>
           <div><dt>Your share last time</dt><dd data-share>None yet</dd></div>
           <div><dt>Next slice</dt><dd data-next>&nbsp;</dd></div>
-          <div><dt>Use first</dt><dd data-nextexp>None</dd></div>
+          <div><dt>First to run out</dt><dd data-nextexp>None</dd></div>
         </dl>
       </div>
       <div class="card exp">
-        <h2 class="label">Use these first</h2>
+        <h2 class="label">When they run out</h2>
         <ul data-exp></ul>
         <p class="small" data-hold-note></p>
       </div>
@@ -111,6 +111,10 @@
         </form>
         <div class="thread" data-thread hidden aria-live="polite"></div>
         <div class="outs" data-outs aria-live="polite"></div>
+        <div class="starters" data-starters hidden>
+          <h2 class="h3">Or start with one of these</h2>
+          <div data-starter-list></div>
+        </div>
       </div>
 
       <!-- SEND -->
@@ -142,7 +146,7 @@
         <div class="poolgrid">
           <form class="openpool card" data-open novalidate>
             <h2 class="h3">Open a pool</h2>
-            <p class="small">For something bigger than your slice. When it fills it gets made, and everyone sees it. If it doesn't fill in <span data-lim-hours>24</span> hours, everyone gets their credits back.</p>
+            <p class="small">For something bigger than your slice. When it fills it gets made, and everyone can see it. If it doesn't fill in <span data-lim-hours>24</span> hours, everyone gets their credits back.</p>
             <div class="seg" role="radiogroup" aria-label="Pool kind" data-pkinds>
               <button type="button" role="radio" aria-checked="false" aria-pressed="false" data-pkind="chat">Chat</button>
               <button type="button" role="radio" aria-checked="false" aria-pressed="false" data-pkind="image">Picture</button>

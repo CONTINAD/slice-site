@@ -103,7 +103,7 @@
   .noreceipts .r-top { display: contents; }
   .noreceipts .r-head { grid-column: 1; grid-row: 1; }
   .noreceipts .r-art { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
-  .noreceipts .r-log { grid-column: 1; grid-row: 2; align-self: end; }
+  .noreceipts .r-log { grid-column: 1; grid-row: 2; }
   .noreceipts .lrow { font-size: clamp(14px, .88vw, 19px); letter-spacing: 0; }
   .kpis { margin-top: 48px; }
   .kpi .k-v { font-size: clamp(34px, 2.5vw, 62px); }

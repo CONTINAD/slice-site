@@ -56,13 +56,13 @@ document.addEventListener('DOMContentLoaded', () => {
     document.body.classList.toggle('noreceipts', !all.length);
     $('[data-log-h]').textContent = all.length ? 'Live log' : 'What shows up here';
     if (!all.length) {
-      logEl.innerHTML = `<div class="lhead lkinds"><span>Kind</span><span>What it records</span><span>Proof</span></div>` + KINDS.map(k => `<div class="lrow lkinds"><span class="l-k">${NAMES[k[0]]}</span><span class="l-w">${k[1]}</span><span class="l-p">${k[2]}</span></div>`).join('');
+      logEl.innerHTML = `<div class="lhead lkinds"><span>Receipt</span><span>What it shows</span><span>Proof</span></div>` + KINDS.map(k => `<div class="lrow lkinds"><span class="l-k">${NAMES[k[0]]}</span><span class="l-w">${k[1]}</span><span class="l-p">${k[2]}</span></div>`).join('');
       return;
     }
     if (!list.length) { logEl.innerHTML = `<div class="lempty"><b>None of these yet.</b></div>`; return; }
     const fresh = seen ? list.filter(r => !seen.has(r.id)).slice(0, 1) : [];
     const page = list.slice(0, shown);
-    logEl.innerHTML = '<div class="lhead"><span>Time</span><span>Kind</span><span>What happened</span><span>Proof</span></div>' + page.map((r, i) => {
+    logEl.innerHTML = '<div class="lhead"><span>Time</span><span>Receipt</span><span>What happened</span><span>Proof</span></div>' + page.map((r, i) => {
       const o = i < 8 ? 1 : Math.max(.45, 1 - (i - 8) * .04); // older rows fade
       return `<div class="lrow${fresh.includes(r) && !RM ? ' typing' : ''}" style="--o:${o.toFixed(2)}"><span class="l-t" title="${new Date(r.at).toLocaleString('en-GB')}">${clock(r.at)}</span><span class="l-k">${NAMES[r.k]}</span><span class="l-w">${r.w}</span>${r.link ? `<a href="${r.link}" target="_blank" rel="noopener">Solscan ${S.ICON.out}</a>` : '<span class="l-t" style="justify-self:end">' + ago(r.at) + '</span>'}</div>`;
     }).join('') + (list.length > shown ? `<div class="more"><button class="btn sm ghost" type="button" data-more>Show ${Math.min(30, list.length - shown)} more</button></div>` : '');

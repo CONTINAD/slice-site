@@ -47,12 +47,13 @@ document.addEventListener('DOMContentLoaded', () => {
     $('[data-test-row]').hidden = !ME.test && ST.live;
     $('[data-share]').textContent = ME.share == null ? 'None yet' : ME.share * 100 < .01 ? 'under 0.01%' : (ME.share * 100).toFixed(2) + '%';
     const ex = $('[data-exp]'), ttl = ST.limits.grantTtlHours * 3600000;
+    $('.exp').classList.toggle('one', (ME.expiries || []).length < 2);
     ex.innerHTML = (ME.expiries || []).length ? ME.expiries.map(e => {
       const left = e.until - Date.now();
-      return `<li class="${left < 3 * 3600000 ? 'soon' : ''}" style="--left:${Math.max(0, Math.min(1, left / ttl)).toFixed(3)}"><b>${fmt(e.credits)} credits</b><span>${clock(e.until)}, in ${left > 3600000 ? Math.floor(left / 3600000) + ' h' : Math.max(1, Math.round(left / 60000)) + ' min'}</span><i></i></li>`;
+      return `<li class="${left < 3 * 3600000 ? 'soon' : ''}" style="--left:${Math.max(0, Math.min(1, left / ttl)).toFixed(3)}"><b>${fmt(e.credits)} credits</b><span>in ${left > 3600000 ? Math.floor(left / 3600000) + ' h' : Math.max(1, Math.round(left / 60000)) + ' min'}</span><i></i></li>`;
     }).join('') : '<li><span>No credits yet.</span></li>';
     const ne = (ME.expiries || [])[0];
-    $('[data-nextexp]').textContent = ne ? `${fmt(ne.credits)} at ${clock(ne.until)}` : 'None';
+    $('[data-nextexp]').textContent = ne ? `${fmt(ne.credits)} in ${ne.until - Date.now() > 3600000 ? Math.floor((ne.until - Date.now()) / 3600000) + ' h' : Math.max(1, Math.round((ne.until - Date.now()) / 60000)) + ' min'}` : 'None';
     const h = ME.hold || {};
     $('[data-hold-note]').textContent = !ST.coin ? 'Holders get credits every ' + ST.splitEveryMin + ' minutes once $SLICE launches.' : h.holding ? 'This wallet gets a slice every time.' : `Hold ${fmt(h.minTokens || ST.minHoldTokens)}+ $SLICE for ${h.minHoldMin || ST.minHoldMin} minutes to get a slice every ${ST.splitEveryMin} minutes.`;
   }
@@ -91,10 +92,22 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ---------- use ---------- */
   const gen = $('[data-gen]'), gin = $('[data-gin]'), go = $('[data-go]'), gerr = $('[data-gerr]'), kinds = $('[data-kinds]'), placeKinds = S.seg(kinds);
   const PH = { chat: 'Ask anything', image: 'Describe the picture you want', video: 'Describe a short video, one scene' };
+  /* a blank box is hard to start from: five pictures made with these exact words, one press fills the prompt */
+  const STARTERS = [
+    ['pigeon', 'Pigeon', 'A pigeon hailing a yellow taxi on a rainy New York curb, cinematic 35mm'],
+    ['ramen', 'Ramen', 'A bowl of ramen with a small volcano erupting in the middle, dramatic food photography'],
+    ['mars', 'Mars', 'A glass greenhouse full of tomatoes on Mars at golden hour'],
+    ['knight', 'Knight', 'A medieval knight in full armour doing laundry at a 1980s laundromat, film photograph'],
+    ['koi', 'Koi', 'A giant koi fish swimming through a flooded Tokyo alley at night, reflections, cinematic'],
+  ];
+  const starters = $('[data-starters]');
+  $('[data-starter-list]').innerHTML = STARTERS.map(([id, name]) => `<button type="button" data-starter="${id}"><img src="img/ex-${id}.webp" alt="" width="200" height="200" loading="lazy"><span>${name}</span></button>`).join('');
+  $$('[data-starter]', starters).forEach(b => b.addEventListener('click', () => { gin.value = STARTERS.find(x => x[0] === b.dataset.starter)[2]; gin.dispatchEvent(new Event('input')); gin.focus({ preventScroll: true }); gin.scrollIntoView({ block: 'center', behavior: RM ? 'auto' : 'smooth' }); }));
+  function paintStarters() { starters.hidden = kind === 'chat' || !!$('[data-outs]').children.length; }
   function setKind(k) {
     kind = k;
     $$('[data-kind]', kinds).forEach(b => { const on = b.dataset.kind === k; b.setAttribute('aria-checked', on); b.setAttribute('aria-pressed', on); });
-    gin.placeholder = PH[k]; placeKinds(); paintUse();
+    gin.placeholder = PH[k]; placeKinds(); paintUse(); paintStarters();
     $('[data-thread]').hidden = k !== 'chat' || !thread.length;
   }
   $$('[data-kind]', kinds).forEach(b => b.addEventListener('click', () => setKind(b.dataset.kind)));
@@ -132,20 +145,20 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (err) {
       const msg = err.status === 502 || err.status === 503 ? err.message + ' Your credits came back.' : err.message;
       if (k === 'chat') { thread.pop(); renderThread(); gin.value = prompt; gerr.textContent = msg; }
-      else if (card) { card.remove(); gerr.textContent = msg; }
+      else if (card) { card.remove(); paintStarters(); gerr.textContent = msg; }
     } finally { busy = false; go.classList.remove('busy'); paintUse(); }
   });
   function pendingOut(k, prompt) {
     const el = document.createElement('article'); el.className = 'out card' + (k === 'video' ? ' wide' : '');
     el.innerHTML = `<div class="out-media pending${k === 'video' ? ' v' : ''}"><span class="wait">${k === 'video' ? 'Making your video. This can take a few minutes.' : 'Making your picture…'}</span></div><div class="out-meta"><p>${esc(prompt)}</p><span>${ST.cost[k]} credits</span></div>`;
-    $('[data-outs]').prepend(el); return el;
+    $('[data-outs]').prepend(el); paintStarters(); return el;
   }
   function outHTML(o) {
     const media = o.test ? `<div class="standin">${o.kind === 'video' ? '<video src="img/pool.mp4" poster="img/pool.jpg" muted loop playsinline controls></video>' : `<img src="img/ex-${SAMPLES[o.at % SAMPLES.length]}.webp" alt="A sample picture, not made from your words">`}<p>Sample. Real ones start at launch.</p></div>` : o.kind === 'video' ? `<video src="${esc(o.url)}" controls playsinline loop muted></video>` : `<img src="${esc(o.url)}" alt="${esc(o.prompt)}">`;
     return `<div class="out-media${o.kind === 'video' ? ' v' : ''}">${media}</div><div class="out-meta"><p title="${esc(o.prompt)}">${esc(o.prompt)}</p><span>${o.cost} credit${o.cost === 1 ? '' : 's'} · ${clock(o.at)}</span></div>`;
   }
-  function fillOut(el, o) { el.className = 'out card' + (o.kind === 'video' ? ' wide' : ''); el.innerHTML = outHTML(o); }
-  function renderOuts() { $('[data-outs]').innerHTML = outs.map(o => `<article class="out card${o.kind === 'video' ? ' wide' : ''}">${outHTML(o)}</article>`).join(''); }
+  function fillOut(el, o) { el.className = 'out card fresh' + (o.kind === 'video' ? ' wide' : ''); el.innerHTML = outHTML(o); }
+  function renderOuts() { $('[data-outs]').innerHTML = outs.map(o => `<article class="out card${o.kind === 'video' ? ' wide' : ''}">${outHTML(o)}</article>`).join(''); paintStarters(); }
   function renderThread(typing) {
     const t = $('[data-thread]');
     t.hidden = kind !== 'chat' || !thread.length;
@@ -173,7 +186,7 @@ document.addEventListener('DOMContentLoaded', () => {
     holdLab.textContent = n > ME.credits ? `You have ${fmt(ME.credits)} credits` : `Hold to send ${fmt(n)}`;
     $('[data-from-n]').textContent = `${fmt(ME.credits)} credits`;
     $('[data-lim-send]').textContent = ST.limits.sendPerHour;
-    stack(fromDies, ME.credits > 0 ? 4 : 0);
+    stack(fromDies, ME.credits > 0 ? (toCount ? 3 : 4) : 0);
   }
   let holdT = null, sending = false;
   const cancelHold = () => { clearTimeout(holdT); holdT = null; hold.classList.remove('holding'); };
