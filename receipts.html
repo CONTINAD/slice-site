@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>$SLICE receipts · Every claim, top-up, split, send and pool</title>
+<meta name="description" content="Every $SLICE fee claim and AI top-up links to Solana. Splits, sends and pools are listed as they happen.">
+<meta name="theme-color" content="#FCF7F2">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="icon" href="./favicon.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta property="og:title" content="$SLICE receipts">
+<meta property="og:description" content="Every claim, top-up, split, send and pool.">
+<link rel="canonical" href="https://continad.github.io/slice-site/receipts">
+<meta property="og:url" content="https://continad.github.io/slice-site/receipts">
+<meta property="og:image" content="https://continad.github.io/slice-site/og.jpg">
+<meta name="twitter:image" content="https://continad.github.io/slice-site/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap">
+<link rel="stylesheet" href="./slice.css?v=c1222">
+<link rel="stylesheet" href="./parts.css?v=c1222">
+<link rel="stylesheet" href="./receipts.css?v=c1222">
+<script src="./config.js"></script>
+<script src="./slice.js?v=c1222" defer></script>
+<script src="./receipts.js?v=c1222" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="Slice home"><img src="img/wordmark.svg" width="102" height="26" alt=""></a>
+    <nav class="nav-links" aria-label="Pages"><a href="./">Home</a><a href="./receipts.html" aria-current="page">Receipts</a></nav>
+    <div class="nav-right">
+      <span class="clockchip" data-clock><span class="dot"></span><span class="long"></span><b>Launching on pump.fun</b></span>
+      <a class="btn sm" href="./app.html" data-app-link>Open app</a>
+      <button class="menubtn" type="button" aria-expanded="false" aria-controls="navsheet"><span class="sr">Menu</span><i></i><i></i></button>
+    </div>
+  </div>
+  <div class="navsheet" id="navsheet" hidden><a href="./">Home</a><a href="./receipts.html">Receipts</a></div>
+</header>
+
+<main id="main" class="wrap rmain">
+  <div class="r-top">
+  <header class="r-head">
+    <h1 class="h1">Every move has a receipt.</h1>
+    <p class="lead">Fees in and AI bought link to the transaction on Solscan. Splits, sends and pools happen off chain, so they're listed here as they happen.</p>
+    <p class="r-status small" data-status></p>
+  </header>
+  <div class="r-art" aria-hidden="true"><img src="img/sliced-car.webp" width="1500" height="1160" alt=""></div>
+  </div>
+
+  <section class="kpis" aria-label="All-time totals" data-kpis></section>
+
+  <section class="r-wallets" aria-label="Wallets" data-wallets></section>
+
+  <section class="r-log" aria-labelledby="log-h">
+    <div class="log-head">
+      <h2 class="h3" id="log-h" data-log-h>Live log</h2>
+      <div class="seg" role="tablist" aria-label="Filter" data-filter>
+        <button type="button" role="tab" aria-selected="true" data-f="all">All</button>
+        <button type="button" role="tab" aria-selected="false" data-f="Claim">Fees in</button>
+        <button type="button" role="tab" aria-selected="false" data-f="Top-up">AI bought</button>
+        <button type="button" role="tab" aria-selected="false" data-f="Split">Splits</button>
+        <button type="button" role="tab" aria-selected="false" data-f="Send">Sends</button>
+        <button type="button" role="tab" aria-selected="false" data-f="Pool">Pools</button>
+      </div>
+    </div>
+    <div class="log card" data-log aria-live="polite"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div><a class="brand" href="./" aria-label="Slice home"><img src="img/wordmark.svg" width="102" height="26" alt=""></a></div>
+    <nav aria-label="Footer" data-socials><a href="./">Home</a><a href="./app.html" data-app-link>App</a></nav>
+    <div class="fine"><span>Not affiliated with OpenAI or Sam Altman. Not financial advice.</span><span>$SLICE &middot; 2026</span></div>
+  </div>
+</footer>
+</body>
+</html>

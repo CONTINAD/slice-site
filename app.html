@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>$SLICE app · Spend your slice</title>
+<meta name="description" content="Sign in with your wallet to spend your $SLICE credits on chat, pictures and video, send them to any wallet, or pool them with other holders.">
+<meta name="theme-color" content="#FCF7F2">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="icon" href="./favicon.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta property="og:title" content="$SLICE app">
+<meta property="og:description" content="Use, send and pool your daily slice of AI.">
+<link rel="canonical" href="https://continad.github.io/slice-site/app">
+<meta property="og:url" content="https://continad.github.io/slice-site/app">
+<meta property="og:image" content="https://continad.github.io/slice-site/og.jpg">
+<meta name="twitter:image" content="https://continad.github.io/slice-site/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap">
+<link rel="stylesheet" href="./slice.css?v=c1222">
+<link rel="stylesheet" href="./parts.css?v=c1222">
+<link rel="stylesheet" href="./app.css?v=c1222">
+<script src="./config.js"></script>
+<script src="./slice.js?v=c1222" defer></script>
+<script src="./app.js?v=c1222" defer></script>
+</head>
+<body class="appbody">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="Slice home"><img src="img/wordmark.svg" width="102" height="26" alt=""></a>
+    <nav class="nav-links" aria-label="Pages"><a href="./">Home</a><a href="./receipts.html">Receipts</a></nav>
+    <div class="nav-right">
+      <span class="clockchip" data-clock><span class="dot"></span><span class="long"></span><b>Launching on pump.fun</b></span>
+      <button class="btn sm ghost" type="button" data-me hidden></button>
+      <button class="btn sm" type="button" data-signin>Sign in</button>
+      <button class="menubtn" type="button" aria-expanded="false" aria-controls="navsheet"><span class="sr">Menu</span><i></i><i></i></button>
+    </div>
+  </div>
+  <div class="navsheet" id="navsheet" hidden><a href="./">Home</a><a href="./receipts.html">Receipts</a></div>
+</header>
+
+<div class="banner" data-banner hidden role="status"></div>
+
+<main id="main" class="wrap appmain">
+  <p class="loading small" data-loading>Loading your slice&hellip;</p>
+
+  <!-- signed out -->
+  <section class="gate" data-gate hidden aria-labelledby="gate-h">
+    <div class="gate-copy">
+      <h1 class="h1" id="gate-h">Sign in to spend your slice.</h1>
+      <p class="lead">Your wallet signs one message so we know it's yours. No transaction, no cost.</p>
+      <div class="gate-btns"><button class="btn accent" type="button" data-signin2>Connect wallet</button></div>
+      <p class="err" data-gate-err role="alert"></p>
+      <ul class="gate-facts">
+        <li>Works with Phantom, Solflare and Backpack.</li>
+        <li>You can also sign in with a wallet a friend sent credits to.</li>
+      </ul>
+    </div>
+    <div class="gate-pic" aria-hidden="true"><img src="img/sliced-car.webp" width="1500" height="1160" alt=""></div>
+  </section>
+
+  <!-- signed in -->
+  <div class="studio" data-studio hidden>
+    <aside class="side" aria-label="Your credits">
+      <div class="diecard card">
+        <div class="bal"><div class="bal-w"><span data-f-wal></span><span data-f-date></span></div><div class="bal-n" data-bal></div><p data-bal-sub>credits to spend</p></div>
+        <dl class="kv">
+          <div><dt>From your slice</dt><dd data-real>0</dd></div>
+          <div data-test-row><dt>Test credits</dt><dd data-test>0</dd></div>
+          <div><dt>Your share last time</dt><dd data-share>None yet</dd></div>
+          <div><dt>Next slice</dt><dd data-next>&nbsp;</dd></div>
+          <div><dt>Use first</dt><dd data-nextexp>None</dd></div>
+        </dl>
+      </div>
+      <div class="card exp">
+        <h2 class="label">Use these first</h2>
+        <ul data-exp></ul>
+        <p class="small" data-hold-note></p>
+      </div>
+    </aside>
+
+    <section class="work" aria-label="Studio">
+      <div class="tabs seg" role="tablist" aria-label="Studio" data-tabs>
+        <button type="button" role="tab" aria-selected="true" data-tab="use" id="t-use" aria-controls="p-use">Make</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="send" id="t-send" aria-controls="p-send">Send</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="pool" id="t-pool" aria-controls="p-pool">Pool</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="hist" id="t-hist" aria-controls="p-hist">History</button>
+      </div>
+
+      <!-- USE -->
+      <div class="panel" role="tabpanel" id="p-use" aria-labelledby="t-use" data-panel="use">
+        <form class="composer card" data-gen novalidate>
+          <div class="comp-top">
+            <div class="seg" role="radiogroup" aria-label="Kind" data-kinds>
+              <button type="button" role="radio" aria-checked="false" aria-pressed="false" data-kind="chat">Chat <small data-cost="chat"></small></button>
+              <button type="button" role="radio" aria-checked="true" aria-pressed="true" data-kind="image">Picture <small data-cost="image"></small></button>
+              <button type="button" role="radio" aria-checked="false" aria-pressed="false" data-kind="video">Video <small data-cost="video"></small></button>
+            </div>
+            <span class="small" data-ready></span>
+          </div>
+          <label class="sr" for="g-in">Prompt</label>
+          <textarea id="g-in" rows="3" maxlength="1200" data-gin placeholder="Describe the picture you want"></textarea>
+          <div class="comp-foot">
+            <span class="small"><span data-gcount>0</span> / 1200</span>
+            <button class="btn accent" type="submit" data-go>Make it <span class="go-cost" data-go-cost></span></button>
+          </div>
+          <p class="err" data-gerr role="alert"></p>
+        </form>
+        <div class="thread" data-thread hidden aria-live="polite"></div>
+        <div class="outs" data-outs aria-live="polite"></div>
+      </div>
+
+      <!-- SEND -->
+      <div class="panel" role="tabpanel" id="p-send" aria-labelledby="t-send" data-panel="send" hidden>
+        <form class="sendbig card" data-send novalidate>
+          <div class="stacks" aria-hidden="true">
+            <div class="stack"><span class="st-lab">You</span><div class="st-dies" data-from-dies></div><b class="st-n tnum" data-from-n>&nbsp;</b></div>
+            <div class="st-path"><span></span></div>
+            <div class="stack"><span class="st-lab">Them</span><div class="st-dies" data-to-dies></div><b class="st-n tnum" data-to-n>&nbsp;</b></div>
+          </div>
+          <div class="send-fields">
+            <div><label class="label" for="s-to">To</label><div class="field" data-to-field><input id="s-to" autocomplete="off" spellcheck="false" placeholder="Their Solana wallet" data-to></div></div>
+            <div><span class="label" id="s-amt-l">Credits</span>
+              <div class="stepper" role="group" aria-labelledby="s-amt-l"><button type="button" aria-label="Less" data-step="-5">&minus;</button><input class="tnum" inputmode="numeric" aria-labelledby="s-amt-l" value="25" data-amt><button type="button" aria-label="More" data-step="5">+</button></div>
+            </div>
+          </div>
+          <button class="btn accent hold" type="button" data-hold><span class="hold-fill" aria-hidden="true"></span><span class="hold-lab" data-hold-lab>Hold to send</span></button>
+          <p class="small" data-send-note role="status">Hold the button for a second to send. Let go to cancel.</p>
+          <ul class="facts small">
+            <li>Sent credits still run out at the same time.</li>
+            <li>The other wallet signs in here to spend them. It doesn't need to hold $SLICE.</li>
+            <li><span data-lim-send>20</span> sends an hour, most.</li>
+          </ul>
+        </form>
+      </div>
+
+      <!-- POOL -->
+      <div class="panel" role="tabpanel" id="p-pool" aria-labelledby="t-pool" data-panel="pool" hidden>
+        <div class="poolgrid">
+          <form class="openpool card" data-open novalidate>
+            <h2 class="h3">Open a pool</h2>
+            <p class="small">For something bigger than your slice. When it fills it gets made, and everyone sees it. If it doesn't fill in <span data-lim-hours>24</span> hours, everyone gets their credits back.</p>
+            <div class="seg" role="radiogroup" aria-label="Pool kind" data-pkinds>
+              <button type="button" role="radio" aria-checked="false" aria-pressed="false" data-pkind="chat">Chat</button>
+              <button type="button" role="radio" aria-checked="false" aria-pressed="false" data-pkind="image">Picture</button>
+              <button type="button" role="radio" aria-checked="true" aria-pressed="true" data-pkind="video">Video</button>
+            </div>
+            <label class="label" for="o-prompt">Prompt</label>
+            <textarea id="o-prompt" rows="3" maxlength="1200" class="ta" data-oprompt placeholder="What should the pool make?"></textarea>
+            <div class="goalrow">
+              <div><span class="label" id="o-goal-l">Goal in credits</span>
+                <div class="stepper" role="group" aria-labelledby="o-goal-l"><button type="button" aria-label="Lower goal" data-gstep="-10">&minus;</button><input class="tnum" inputmode="numeric" aria-labelledby="o-goal-l" data-goal><button type="button" aria-label="Raise goal" data-gstep="10">+</button></div>
+              </div>
+              <p class="small" data-goal-note></p>
+            </div>
+            <button class="btn accent" type="submit" data-open-go>Open the pool</button>
+            <p class="err" data-oerr role="alert"></p>
+          </form>
+          <div class="pools">
+            <div class="pools-head"><h2 class="h3">Open pools</h2><span class="small" data-pools-note></span></div>
+            <div class="plist" data-plist></div>
+            <div class="pools-head" data-mine-head hidden><h2 class="h3">Pools you're in</h2></div>
+            <div class="plist" data-mine></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HISTORY -->
+      <div class="panel" role="tabpanel" id="p-hist" aria-labelledby="t-hist" data-panel="hist" hidden>
+        <div class="card hist" data-hist></div>
+        <p class="small" style="margin-top:12px">History is kept in this browser for this wallet. Public moves are on the <a class="link" href="./receipts.html">receipts</a>.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div><a class="brand" href="./" aria-label="Slice home"><img src="img/wordmark.svg" width="102" height="26" alt=""></a></div>
+    <nav aria-label="Footer" data-socials><a href="./">Home</a><a href="./receipts.html">Receipts</a></nav>
+    <div class="fine"><span>Not affiliated with OpenAI or Sam Altman. Not financial advice.</span><span>$SLICE &middot; 2026</span></div>
+  </div>
+</footer>
+</body>
+</html>

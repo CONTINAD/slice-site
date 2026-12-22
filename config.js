@@ -1,0 +1,14 @@
+window.SLICE_PREVIEW=true;window.SITE_CONFIG={ca:"",buyUrl:"",xUrl:"",telegramUrl:"",discordUrl:"",chartUrl:"",appUrl:"",minHoldTokens:50000,minHoldMin:30};
+(()=>{const real=window.fetch.bind(window),K='slice:pv',now=Date.now();let bal=+(sessionStorage.getItem(K)||0);const set=n=>{bal=n;sessionStorage.setItem(K,n)};
+const W='Test1111111111111111111111111111111111111111',cost={image:4,video:150,chat:1};
+const me=()=>bal?{wallet:W,credits:bal,real:0,test:bal,share:null,expiries:[{credits:bal,until:now+864e5}],hold:{holding:false,minTokens:50000,minHoldMin:30}}:null;
+const b=()=>({credits:bal,real:0,test:bal}),pools=[];
+const st=()=>({live:false,testCredits:true,paused:false,coin:false,cost,nextSplit:0,splitEveryMin:5,minHoldMin:30,minHoldTokens:50000,limits:{sendPerHour:20,poolMaxOpen:3,poolHours:24,poolMaxGoal:1500,grantTtlHours:24},ready:{image:false,video:false,chat:false},lastSplit:null,me:me()});
+const z={claims:0,claimedSol:0,claimedUsd:0,topups:0,toppedUpUsd:0,splits:0,creditsSplit:0,sends:0,creditsSent:0,pools:0,creditsPooled:0};
+const R={'/api/app/state':st,'/api/app/receipts':()=>({live:false,coin:false,splitEveryMin:5,nextSplit:0,claims:[],topups:[],splits:[],sends:[],pools:[],totals:z,aiWallet:null,aiBalanceUsd:null,feeWallet:null}),'/api/app/pools':()=>({open:pools.filter(p=>p.status==='open'),filled:pools.filter(p=>p.status==='filled'),mine:pools}),
+'/api/app/generate':q=>{set(bal-cost[q.kind]);return{cost:cost[q.kind],test:true,url:'',text:'This is a sample reply. Real answers start at launch.',balance:b()}},
+'/api/app/send':q=>{set(Math.max(0,bal-q.credits));return{sent:q.credits,to:q.to,test:true,balance:b()}},
+'/api/app/pool/open':q=>{const p={id:'p'+Date.now(),kind:q.kind,prompt:q.prompt,goal:q.goal,raised:0,status:'open',test:true,opener:true,mine:0,closesAt:Date.now()+864e5,contributors:[]};pools.unshift(p);return{pool:p}},
+'/api/app/pool/add':q=>{const p=pools.find(x=>x.id===q.id),n=Math.min(q.credits,p.goal-p.raised);p.raised+=n;p.mine+=n;p.contributors=[{wallet:W}];set(bal-n);if(p.raised>=p.goal){p.status='filled';p.closedAt=Date.now();p.url=p.kind==='video'?'img/pool.mp4':'img/ex-koi.webp'}return{added:n,pool:p,balance:b()}},'/api/app/logout':()=>{set(0);return{}}};
+window.fetch=async(u,o)=>{const p=String(u).split('?')[0];if(!p.startsWith('/api/')&&p!=='/config.js')return real(u,o);if(p==='/config.js')return new Response('x={}');await new Promise(r=>setTimeout(r,p.endsWith('generate')?900:60));const f=R[p]||(p.includes('logout')?R['/api/app/logout']:null);return new Response(JSON.stringify(f?f(o&&o.body?JSON.parse(o.body):{}):{error:'Not available here.'}),{status:f?200:404,headers:{'content-type':'application/json'}})};
+document.addEventListener('DOMContentLoaded',()=>{if(!window.S)return;S.pickWallet=async()=>{set(200);await S.state(true)};S.logout=async()=>{set(0);await S.state(true)}});})();

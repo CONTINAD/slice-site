@@ -1,0 +1,116 @@
+/* $SLICE receipts */
+.rmain { padding-top: 72px; padding-bottom: 140px; }
+.r-top { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 64px; align-items: center; }
+.r-head { max-width: 720px; }
+.r-art img { width: 100%; display: block; }
+.lhead { display: grid; grid-template-columns: 92px 86px minmax(0, 1fr) 120px; gap: 16px; padding: 11px 20px; font-size: 14px; color: var(--ink-3); box-shadow: inset 0 -1px 0 var(--line); }
+.lhead span:last-child { text-align: right; }
+.ticks[hidden] { display: none; }
+.lwait { color: var(--ink-2); }
+.lghost { height: 47px; box-shadow: 0 -1px 0 var(--line); background-image: linear-gradient(to right, var(--line) 0 56px, transparent 56px 108px, var(--line) 108px 160px, transparent 160px 210px, var(--line) 210px 52%, transparent 0); background-size: 100% 8px; background-repeat: no-repeat; background-position: 20px 50%; }
+.lghost:nth-child(4) { opacity: .6; } .lghost:nth-child(5) { opacity: .35; }
+.r-head .lead { margin-top: 20px; }
+.r-status { margin-top: 16px; display: inline-flex; align-items: center; gap: 8px; }
+.r-status .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); }
+.r-status.live .dot { background: var(--ok); }
+
+/* KPI cells: label, big number, a sentence, and a strip of the last 12 */
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 72px; box-shadow: 0 -1px 0 var(--line-2); }
+.kpi { padding: 20px 24px 24px 0; display: grid; gap: 10px; align-content: start; }
+.kpi + .kpi { padding-left: 24px; box-shadow: -1px 0 0 var(--line); }
+.kpi .k-v { font-size: 34px; line-height: 1; letter-spacing: -.04em; font-weight: 500; font-variant-numeric: tabular-nums; }
+.kpi .k-v.zero { color: var(--ink-3); }
+.kpi .k-v small { font-size: 15px; letter-spacing: 0; color: var(--ink-2); margin-left: 4px; font-weight: 400; }
+.kpi .k-s { font-size: 15px; color: var(--ink-2); min-height: 1.45em; }
+.kpi .k-s b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ticks { display: flex; align-items: flex-end; gap: 3px; height: 22px; }
+.ticks i { flex: 1; max-width: 6px; border-radius: 1px; background: var(--line-2); height: 30%; }
+.ticks i.on { background: var(--ink-3); }
+.ticks i.on.last { background: var(--ink); }
+
+.r-wallets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 48px; }
+.wcard { padding: 18px 20px; display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; align-items: center; }
+.wcard .w-addr { font-size: 14px; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wcard .w-addr.empty { color: var(--ink-3); }
+.wcard .w-act { grid-row: span 2; display: flex; gap: 8px; }
+
+.log-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 96px 0 16px; flex-wrap: wrap; }
+/* the live log: letter-spaced rows, older ones fade, the newest types in with a cursor */
+.log { overflow: hidden; }
+.lrow { display: grid; grid-template-columns: 92px 86px minmax(0, 1fr) 120px; gap: 16px; align-items: center; padding: 13px 20px; font-size: 15px; font-variant-numeric: tabular-nums; opacity: var(--o, 1); }
+.lrow + .lrow { box-shadow: 0 -1px 0 var(--line); }
+.lrow .l-t { color: var(--ink-2); }
+.lrow .l-k { font-size: 15px; font-weight: 600; }
+.lrow .l-w { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+.lrow .l-w b { font-weight: 600; }
+.lrow a { justify-self: end; color: var(--ink-2); text-decoration: none; display: inline-flex; gap: 4px; align-items: center; letter-spacing: 0; }
+.lrow a:hover { color: var(--ink); }
+.lrow a svg { width: 14px; height: 14px; }
+.lrow.typing .l-w { display: inline-block; max-width: max-content; overflow: hidden; clip-path: inset(0 100% 0 0); animation: type 900ms steps(28, end) forwards; }
+.lrow.typing .l-w::after { content: ""; display: inline-block; width: .55em; height: 1.05em; margin-left: 2px; vertical-align: -2px; background: var(--ink); animation: blink 1s step-end 900ms 3 both; }
+@keyframes type { to { clip-path: inset(0 0 0 0); } }
+@keyframes blink { 50% { opacity: 0; } }
+.lempty { padding: 40px 20px 36px; display: grid; gap: 8px; }
+.lempty b { font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+.more { display: flex; justify-content: center; padding: 16px; box-shadow: 0 -1px 0 var(--line); }
+
+@media (max-width: 900px) {
+  .rmain { padding-top: 32px; }
+  .kpis { grid-template-columns: 1fr 1fr; margin-top: 48px; }
+  .kpi, .kpi + .kpi { padding: 16px 0 20px; box-shadow: 0 -1px 0 var(--line); }
+  .kpi:nth-child(even) { padding-left: 16px; box-shadow: 0 -1px 0 var(--line), -1px 0 0 var(--line); }
+  .kpi .k-v { font-size: 30px; }
+  .r-wallets { grid-template-columns: 1fr; }
+  .log-head { margin-top: 64px; }
+  .log-head .seg { display: flex; width: 100%; }
+  .log-head .seg button { flex: 1 1 auto; justify-content: center; padding: 0 4px; font-size: 15px; }
+  .r-top { grid-template-columns: 1fr; gap: 24px; }
+  .r-art { width: 220px; justify-self: center; order: -1; }
+  .kpi, .kpi + .kpi { padding-right: 12px; }
+  .lhead { display: none; }
+  /* phone: kind and time on top, what happened wraps underneath, proof on the right */
+  .lrow { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "k t p" "w w w"; row-gap: 6px; column-gap: 10px; padding: 14px 16px; }
+  .lrow .l-k { grid-area: k; }
+  .lrow .l-t { grid-area: t; font-size: 12px; }
+  .lrow .l-w { grid-area: w; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.45; letter-spacing: .02em; }
+  .lrow > a, .lrow > .stampsm { grid-area: p; }
+  .lrow.typing .l-w { display: block; max-width: none; clip-path: none; animation: none; }
+}
+
+/* ---------- 2026-12-22: whole screen, and no dashes before launch ---------- */
+.noreceipts .kpis, .noreceipts .r-wallets, .noreceipts [data-filter] { display: none; }
+.lkinds { grid-template-columns: 86px minmax(0, 1fr) 110px !important; }
+.lkinds .l-w { white-space: normal; }
+.lkinds .l-p { justify-self: end; color: var(--ink-2); letter-spacing: 0; }
+.noreceipts .log-head { margin-top: 48px; }
+@media (max-width: 900px) {
+  .rmain { padding-bottom: 72px; }
+  .lrow.lkinds { grid-template-columns: auto minmax(0, 1fr) !important; grid-template-areas: "k p" "w w"; }
+  .lkinds .l-k { grid-area: k; } .lkinds .l-w { grid-area: w; } .lkinds .l-p { grid-area: p; font-size: 12px; }
+  .r-art { width: 260px; }
+  .kpis { margin-top: 32px; }
+}
+@media (min-width: 1100px) {
+  :root { --col: 2400px; --pad: clamp(32px, 3.35vw, 96px); }
+  .rmain { padding-top: clamp(32px, 3.4vw, 80px); padding-bottom: 96px; }
+  .rmain .h1 { font-size: clamp(56px, 4.75vw, 118px); max-width: 9em; }
+  .r-head { max-width: none; }
+  .r-head .lead { font-size: clamp(18px, 1.12vw, 26px); }
+  .r-status { font-size: clamp(14px, .85vw, 18px); }
+  .r-top { grid-template-columns: minmax(0, 1fr) min(34vw, 62svh); }
+  /* the wafer stays beside the table until there is something to log */
+  .noreceipts .rmain { display: grid; grid-template-columns: minmax(0, 1fr) min(44vw, 100svh - 150px, 1024px); column-gap: clamp(56px, 5vw, 128px); grid-template-rows: auto 1fr; align-items: start; min-height: calc(100svh - 160px); }
+  .noreceipts .r-top { display: contents; }
+  .noreceipts .r-head { grid-column: 1; grid-row: 1; }
+  .noreceipts .r-art { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  .noreceipts .r-log { grid-column: 1; grid-row: 2; align-self: end; }
+  .noreceipts .lrow { font-size: clamp(14px, .88vw, 19px); letter-spacing: 0; }
+  .kpis { margin-top: 48px; }
+  .kpi .k-v { font-size: clamp(34px, 2.5vw, 62px); }
+  /* live: the log takes the room, the wallets sit beside it */
+  body:not(.noreceipts) .rmain { display: grid; grid-template-columns: minmax(0, 1fr) clamp(320px, 24vw, 520px); column-gap: clamp(32px, 3vw, 72px); }
+  body:not(.noreceipts) :is(.r-top, .kpis) { grid-column: 1 / -1; }
+  .r-log { grid-column: 1; grid-row: 3; } .r-wallets { grid-column: 2; grid-row: 3; grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .log-head { margin-top: 48px; }
+  .foot { padding: 0 0 36px; }
+}
